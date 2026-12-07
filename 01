@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E2 · Foundry Court — 決策法庭</title>
+  <style>
+    :root {
+      --bg: #160508;
+      --card: #24090e;
+      --crimson: #9e1b24;
+      --crimson-bright: #d92b3a;
+      --gold: #e5b55d;
+      --emerald: #22a66b;
+      --text: #f9ecee;
+      --muted: #cfa8b0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #3b0b14, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .app { max-width: 680px; margin: 0 auto; }
+    header {
+      border: 1px solid rgba(229,181,93,0.45);
+      background: rgba(36,9,14,0.9);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--gold); letter-spacing: 1px; }
+    header p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(229,181,93,0.3);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .step-tag {
+      display: inline-block;
+      background: rgba(217,43,58,0.22);
+      border: 1px solid var(--crimson-bright);
+      color: #ff9aa3;
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    textarea, select, input {
+      width: 100%;
+      background: #120306;
+      color: var(--text);
+      border: 1px solid rgba(229,181,93,0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-routine { background: #3a262a; color: var(--text); border: 1px solid rgba(229,181,93,0.35); }
+    .btn-major { background: linear-gradient(135deg, var(--crimson-bright), var(--crimson)); color: #fff; box-shadow: 0 4px 16px rgba(217,43,58,0.35); }
+    .btn-gold { width: 100%; background: linear-gradient(135deg, #f0c978, var(--gold)); color: #24090e; margin-top: 6px; }
+    .debate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .side-pro { background: #2d0b12; border: 1px solid #d92b3a; border-radius: 12px; padding: 12px; }
+    .side-con { background: #09241b; border: 1px solid var(--emerald); border-radius: 12px; padding: 12px; }
+    .side-title { font-weight: 700; margin-bottom: 6px; font-size: 0.92rem; }
+    .side-pro .side-title { color: #ff8a94; }
+    .side-con .side-title { color: #7ef0bc; }
+    .jurors {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .juror {
+      background: #140407;
+      border: 1px solid rgba(229,181,93,0.25);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      background: #666;
+    }
+    .dot.pro { background: #ff4d5e; }
+    .dot.con { background: #22a66b; }
+    .verdict-box {
+      background: #140407;
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .hidden { display: none; }
+    @media (max-width: 520px) {
+      .btn-row, .debate-grid { grid-template-columns: 1fr; }
+      .jurors { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>⚖️ E2 · FOUNDRY COURT</h1>
+      <p>Decisions Without a Process · AI 律師辯論與 12 人獨立陪審團</p>
+    </header>
+
+    <section class="panel" id="stage1">
+      <span class="step-tag">STAGE 1 · 決策分流 (PROGRAMMED VS. NONPROGRAMMED)</span>
+      <label for="caseInput">輸入目前面臨的團隊決策難題：</label>
+      <textarea id="caseInput" rows="2" placeholder="例如：要在兩週內決定是否接受外部投資並調整產品方向，但沒有前例可循..."></textarea>
+
+      <label for="envSelect">環境不確定性狀態（Certainty / Risk / Uncertainty）：</label>
+      <select id="envSelect">
+        <option value="Uncertainty">高度不確定性 (Uncertainty) — 缺乏歷史數據與機率</option>
+        <option value="Risk">風險狀態 (Risk) — 結果機率可估計但有損失</option>
+        <option value="Certainty">確定性高 (Certainty) — 資訊明確可循規</option>
+      </select>
+
+      <div class="btn-row">
+        <button class="btn-routine" onclick="triage('routine')">常規小決策 (Routine)</button>
+        <button class="btn-major" onclick="triage('major')">重大策略決策 (Major)</button>
+      </div>
+      <div id="triageNote" class="verdict-box hidden"></div>
+    </section>
+
+    <section class="panel hidden" id="stage2">
+      <span class="step-tag">STAGE 2 · 紅綠雙陣營法庭辯論 (DEVIL'S ADVOCATE & FOUR LENSES)</span>
+      <div class="debate-grid">
+        <div class="side-pro">
+          <div class="side-title">🔴 檢察官 / 行動派 (PRO)</div>
+          <div id="proArg" style="font-size:0.88rem;line-height:1.5;"></div>
+        </div>
+        <div class="side-con">
+          <div class="side-title">🟢 辯護人 / 魔鬼代言人 (CON)</div>
+          <div id="conArg" style="font-size:0.88rem;line-height:1.5;"></div>
+        </div>
+      </div>
+      <button class="btn-gold" onclick="runJury()">召集 12 人獨立陪審團投票（防團體迷思）</button>
+    </section>
+
+    <section class="panel hidden" id="stage3">
+      <span class="step-tag">STAGE 3 · 12 人獨立陪審團與法官裁決 (STOP-LOSS)</span>
+      <div class="jurors" id="jurorGrid"></div>
+      <div id="verdictOut" class="verdict-box"></div>
+    </section>
+  </div>
+
+  <script>
+    const roles = [
+      "財務長視角", "法務風控", "早期用戶", "工程可行性",
+      "市場競爭", "組織文化", "長期護城河", "現金流安全",
+      "合規倫理", "逆向思維", "執行速度", "退出彈性"
+    ];
+
+    function triage(type) {
+      const topic = document.getElementById("caseInput").value.trim() || "未命名團隊決策案";
+      const env = document.getElementById("envSelect").value;
+      const note = document.getElementById("triageNote");
+      note.classList.remove("hidden");
+
+      if (type === "routine") {
+        note.innerHTML = `<strong>判定為常規決策：</strong>針對「${escapeHtml(topic)}」（${env}），建議建立標準作業程序（SOP）或授權負責人快速拍板，不需動用完整法庭流程。`;
+        document.getElementById("stage2").classList.add("hidden");
+        document.getElementById("stage3").classList.add("hidden");
+        return;
+      }
+
+      note.innerHTML = `<strong>開庭審理：</strong>「${escapeHtml(topic)}」屬於高影響非程式化決策（${env}），已啟動雙陣營辯論與陪審團審查。`;
+      document.getElementById("proArg").innerHTML =
+        `• <strong>機會窗口：</strong>在「${escapeHtml(topic)}」上果斷推進，能搶占先機並累積真實市場回饋。<br>` +
+        `• <strong>價值創造：</strong>若成功可顯著提升團隊成長曲線與核心競爭力。`;
+      document.getElementById("conArg").innerHTML =
+        `• <strong>盲點警示：</strong>在 ${env} 下，若忽略隱藏成本或團隊負荷，容易陷入確認偏誤。<br>` +
+        `• <strong>可逆性檢核：</strong>需先確認若方向錯誤，能否及時撤回或降低傷害。`;
+
+      document.getElementById("stage2").classList.remove("hidden");
+      document.getElementById("stage3").classList.add("hidden");
+    }
+
+    function runJury() {
+      const grid = document.getElementById("jurorGrid");
+      grid.innerHTML = "";
+      let proCount = 0;
+
+      roles.forEach((r, idx) => {
+        const votePro = ((idx * 7 + document.getElementById("caseInput").value.length) % 10) < 5;
+        if (votePro) proCount++;
+        const div = document.createElement("div");
+        div.className = "juror";
+        div.innerHTML = `<span class="dot ${votePro ? "pro" : "con"}"></span>#${idx + 1} ${r}<br><strong>${votePro ? "贊成推進" : "保留/反對"}</strong>`;
+        grid.appendChild(div);
+      });
+
+      const conCount = 12 - proCount;
+      const decision = proCount >= 7 ? "有條件核准推進 (PRO)" : (conCount >= 7 ? "暫緩並補強證據 (CON)" : "懸峙陪審團·進入二輪權重評估");
+
+      document.getElementById("verdictOut").innerHTML =
+        `<strong>陪審團投票結果：</strong>贊成推進 <strong>${proCount}</strong> 票 ／ 保留反對 <strong>${conCount}</strong> 票<br>` +
+        `<strong>首席法官裁決：</strong>${decision}<br>` +
+        `<strong>止損紅線 (Escalation Stop-Loss)：</strong>若關鍵假設未在預定檢核點驗證，或資源消耗達上限 30% 仍無正向訊號，立即中止並升級討論。`;
+
+      document.getElementById("stage3").classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>
